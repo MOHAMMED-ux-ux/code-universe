@@ -1,13 +1,26 @@
-# CODE UNIVERSE
+# CODE UNIVERSE v2
 
-A responsive Arabic/English static frontend for exploring 12 programming languages, with a decorative Three.js background and a browser-only JavaScript playground.
+A responsive Arabic/English programming-learning frontend with 20 language examples, including **Lua**, a searchable language library, learning-path cards, animated 3D-style hero artwork, and a JavaScript browser playground.
 
-## Publish
+## Publish on Vercel
 
-This project is static. Upload the contents of this folder to a GitHub repository, then connect the repository to Vercel or enable GitHub Pages. No build command is required; the output directory is the repository root.
+This is a static site. Upload `index.html`, `style.css`, `app.js`, and `README.md` to the root of the existing GitHub repository. Vercel settings:
+- Framework Preset: Other
+- Root Directory: `./`
+- Build Command: leave empty
+- Output Directory: leave empty (or `.` if the dashboard requires a value)
 
-## Important limitations
+Vercel will redeploy automatically after the GitHub commit.
 
-- The playground executes JavaScript in the browser only. It does not run Python, C++, Java, or other server-side languages.
-- This frontend does not include user accounts, cloud storage, database, admin tools, or progress sync. Those require a separately configured backend/database service.
-- Three.js and fonts load from CDNs, so an internet connection is required for those enhancements.
+## Important execution limits
+
+- JavaScript is executed in a sandboxed browser iframe with a short timeout.
+- The other languages (including Lua, Python, C/C++, Java, C#, Go, Rust, PHP, SQL, Ruby, Kotlin, Swift, Dart, Bash, R, Perl, and Scala) have selectable examples in the editor, but **are not executed yet**.
+- Running arbitrary code for those languages requires a separately hosted, securely isolated execution service. Do not expose an unrestricted shell or run user code directly inside the website server.
+- The former public Piston API is no longer freely available as of 15 February 2026; use an authorized service or deploy your own isolated runner. See https://github.com/engineer-man/piston.
+
+## Files
+
+- `index.html` — page structure
+- `style.css` — responsive design and motion
+- `app.js` — language library, localization, editor, and browser JavaScript runner
