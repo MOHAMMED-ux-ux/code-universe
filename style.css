@@ -26,3 +26,4 @@ dialog[open]{animation:flip .4s ease-out}dialog::backdrop{background:#02050bcc;b
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .planet,.stats b{direction:ltr}
 body[dir="ltr"] .language-card{text-align:left}
+.toc{display:grid;gap:12px;margin-top:12px}.toc button{text-align:start}.pager{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:20px}progress{width:100%;accent-color:var(--cyan)}

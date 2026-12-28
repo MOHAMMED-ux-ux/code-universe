@@ -29,17 +29,31 @@ function renderLessons(){const g=$('lessonGrid');g.innerHTML='';lessons.forEach(
 function applyLocale(){document.documentElement.lang=locale;document.documentElement.dir=locale==='ar'?'rtl':'ltr';document.body.dir=locale==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(examples[locale][k])el.innerHTML=examples[locale][k]});$('languageSearch').placeholder=examples[locale].search;$('runnerNote').textContent=examples[locale].runnerReady;$('langToggle').textContent=locale==='ar'?'EN / عربي':'عربي / EN';renderLessons()}
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 let done=[];try{done=JSON.parse(localStorage.getItem('cu-done'))||[]}catch{}
-function openLesson(id){const l=languages.find(x=>x.id===id),d=L[id],en=locale==='en',t=en?E[id]:d,dlg=$('lessonDialog'),ui=(a,b)=>en?b:a;
-const extra=[['القوائم والبيانات','Collections',ui('تخزين مجموعة قيم مع بعض والتعامل معاها.','Store and work with groups of values.')],['التعامل مع الأخطاء والملفات','Errors and safety',ui('إزاي البرنامج يتصرف لما حاجة تغلط.','Handle things going wrong.')]];
-if(id==='sql')extra.splice(0,2,['الترتيب والحد','Sorting and limits','ORDER BY + LIMIT'],['ربط الجداول','Joins','JOIN']);
-if(id==='c')extra[0]=['البنى (struct)','Structs',ui('تجمع قيم مختلفة في نوع واحد.','Group different values in one type.')];
-const items=d.s.map((s,i)=>[en?t.s[i][0]:s[0],en?t.s[i][1]:s[1],s[2]]).concat(extra.map((x,i)=>[en?x[1]:x[0],x[2],M[id][i]]));
-const lv=en?{'مبتدئ':'Beginner','متوسط':'Intermediate','متقدم':'Advanced'}[d.level]:d.level;
-const ch=id==='sql'?[CHSQL]:CH;
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let seen={};try{seen=JSON.parse(localStorage.getItem('cu-seen'))||{}}catch{}
+function lessonsFor(id){const en=locale==='en';
+if(id==='lua')return LUA.map(x=>({title:x[en?1:0],text:x[en?3:2],code:x[4],task:x[en?6:5]}));
+const d=L[id],t=en?E[id]:d,ch=id==='sql'?[CHSQL]:CH;
+const extra=[['القوائم والبيانات','Collections','تخزين مجموعة قيم مع بعض والتعامل معاها.','Store and work with groups of values.'],['التعامل مع الأخطاء','Errors and safety','إزاي البرنامج يتصرف لما حاجة تغلط.','Handle things going wrong.']];
+if(id==='c')extra[0]=['البنى (struct)','Structs','تجمع قيم مختلفة في نوع واحد.','Group different values in one type.'];
+if(id==='sql')extra.splice(0,2,['الترتيب والحد','Sorting and limits','ORDER BY بترتب النتيجة، و LIMIT بتحدد عدد الصفوف.','ORDER BY sorts; LIMIT caps the rows.'],['ربط الجداول','Joins','JOIN بيربط صفوف جدولين بعمود مشترك.','JOIN links two tables by a shared column.']);
+return d.s.map((s,i)=>[en?t.s[i][0]:s[0],en?t.s[i][1]:s[1],s[2]]).concat(extra.map((x,i)=>[x[en?1:0],x[en?3:2],M[id][i]])).map((x,i)=>({title:x[0],text:x[1]+(id==='sql'?'':'\n'+DEEP[i][en?1:0]),code:x[2],task:ch[i%ch.length][en?1:0]}))}
+function openLesson(id,page){const l=languages.find(x=>x.id===id),d=L[id],en=locale==='en',t=en?E[id]:d,dlg=$('lessonDialog'),ui=(a,b)=>en?b:a,list=lessonsFor(id),read=seen[id]||[];
 const doc=$('lessonDoc');doc.dir=en?'ltr':'rtl';doc.style.textAlign=en?'left':'right';
-doc.innerHTML=`<div class="doc-top"><h2>${l.name}</h2><button class="tool-btn" data-close>✕ ${ui('إغلاق','Close')}</button></div><p>${t.about}</p><p><span class="chip">${ui('المستوى','Level')}: ${lv}</span>${t.uses.map(u=>`<span class="chip">${u}</span>`).join('')}</p>`+items.map((s,i)=>`<h3>${i+1}. ${s[0]}</h3><p>${esc(s[1])}</p><pre>${esc(s[2])}</pre><button class="run-btn" data-try="${i}">▶ ${RUNNABLE.includes(id)?ui('جرّب','Try it'):ui('افتح في المحرر','Open in editor')}</button>`).join('')+`<h3>${ui('تمارين','Challenges')}</h3><ul>${ch.map(c=>`<li>${c[en?1:0]}</li>`).join('')}</ul><h3>${ui('مشروع تطبيقي','Project')}</h3><p>${t.project}</p><h3>${ui('نصيحة','Tip')}</h3><p>${esc(t.tip)}</p><button class="run-btn" data-done>${done.includes(id)?ui('✓ خلصتها (إلغاء)','✓ Completed (undo)'):ui('علّم اللغة إنها خلصت','Mark as completed')}</button>`;
-dlg.onclick=e=>{const b=e.target.closest('[data-try]');if(e.target===dlg||e.target.closest('[data-close]'))dlg.close();else if(b){dlg.close();selectLanguage(id,true);$('codeInput').value=items[b.dataset.try][2]}else if(e.target.closest('[data-done]')){done=done.includes(id)?done.filter(x=>x!==id):done.concat(id);try{localStorage.setItem('cu-done',JSON.stringify(done))}catch{}dlg.close();renderLanguages($('languageSearch').value)}};
-dlg.showModal();dlg.scrollTop=0}
+const head=`<div class="doc-top"><h2>${l.name}</h2><button class="tool-btn" data-close>✕ ${ui('إغلاق','Close')}</button></div>`,bar=`<progress max="${list.length}" value="${read.length}"></progress><small>${read.length} / ${list.length}</small>`;
+if(page===undefined){const lv=en?{'مبتدئ':'Beginner','متوسط':'Intermediate','متقدم':'Advanced'}[d.level]:d.level;
+doc.innerHTML=head+`<p>${t.about}</p><p><span class="chip">${ui('المستوى','Level')}: ${lv}</span>${t.uses.map(u=>`<span class="chip">${u}</span>`).join('')}</p>${bar}<div class="toc">`+list.map((x,i)=>`<button class="tool-btn" data-page="${i}">${read.includes(i)?'✓':i+1} — ${esc(x.title)}</button>`).join('')+`</div><h3>${ui('مشروع تطبيقي','Project')}</h3><p>${t.project}</p><h3>${ui('نصيحة','Tip')}</h3><p>${esc(t.tip)}</p>`}
+else{const x=list[page];
+doc.innerHTML=head+bar+`<h3>${ui('الدرس','Lesson')} ${page+1}: ${esc(x.title)}</h3>`+x.text.split('\n').map(p=>`<p>${esc(p)}</p>`).join('')+`<pre>${esc(x.code)}</pre><button class="run-btn" data-try>▶ ${RUNNABLE.includes(id)?ui('جرّب','Try it'):ui('افتح في المحرر','Open in editor')}</button><h3>${ui('تمرين','Exercise')}</h3><p>${x.task}</p><div class="pager">`+(page>0?`<button class="tool-btn" data-page="${page-1}">${ui('السابق','Previous')}</button>`:'')+`<button class="tool-btn" data-index>${ui('كل الدروس','All lessons')}</button><button class="run-btn" data-next>${page<list.length-1?ui('فهمت، التالي','Got it, next'):ui('خلصت ✓','Finish ✓')}</button></div>`}
+dlg.onclick=e=>{const p=e.target.closest('[data-page]');
+if(e.target===dlg||e.target.closest('[data-close]'))dlg.close();
+else if(p)openLesson(id,+p.dataset.page);
+else if(e.target.closest('[data-index]'))openLesson(id);
+else if(e.target.closest('[data-try]')){dlg.close();selectLanguage(id,true);$('codeInput').value=list[page].code}
+else if(e.target.closest('[data-next]')){if(!read.includes(page)){seen[id]=read.concat(page);store('cu-seen',seen)}
+if((seen[id]||[]).length===list.length&&!done.includes(id)){done=done.concat(id);store('cu-done',done);renderLanguages($('languageSearch').value)}
+openLesson(id,page<list.length-1?page+1:undefined)}};
+if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 $('languageSearch').addEventListener('input',e=>renderLanguages(e.target.value));$('editorLanguage').innerHTML=languages.map(l=>`<option value="${l.id}">${l.name}</option>`).join('');$('editorLanguage').addEventListener('change',e=>selectLanguage(e.target.value));$('resetCode').addEventListener('click',()=>selectLanguage(selected));$('clearOutput').addEventListener('click',()=>$('output').textContent='');$('langToggle').addEventListener('click',()=>{locale=locale==='ar'?'en':'ar';applyLocale();renderLanguages($('languageSearch').value)});
 $('runCode').addEventListener('click',async()=>{const lang=languages.find(l=>l.id===selected),btn=$('runCode'),out=$('output');if(!RUNNABLE.includes(selected)){out.textContent=examples[locale].externalNeeded.replace('{name}',lang.name);return}btn.disabled=true;out.textContent=examples[locale].running;const r=await runCodeInWorker(selected,$('codeInput').value);out.textContent=r.text||'(no output)';btn.disabled=false});
 $('codeInput').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=e.target,s=a.selectionStart,end=a.selectionEnd;a.value=a.value.slice(0,s)+'  '+a.value.slice(end);a.selectionStart=a.selectionEnd=s+2}});

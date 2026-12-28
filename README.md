@@ -18,4 +18,4 @@ JavaScript, TypeScript, Python (Pyodide), Lua (wasmoon) and SQL (sql.js) run in 
 
 ## Files
 
-`index.html`, `style.css`, `app.js`, `lessons.js` (lessons), `runner.js` (code execution), `effects.js` (3D and animation), `more.js` (extra lessons, challenges), `en.js` (English).
+`index.html`, `style.css`, `app.js`, `lessons.js` (lessons), `runner.js` (code execution), `effects.js` (3D and animation), `more.js` (extra lessons, challenges), `en.js` (English), `lua.js` (full Lua course).
